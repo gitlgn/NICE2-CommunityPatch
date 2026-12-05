@@ -1,0 +1,10 @@
+dist/
+src/obj/
+*.obj
+*.lib
+*.exp
+*.log
+*.exe
+*.wav
+*.mp3
+*.zip

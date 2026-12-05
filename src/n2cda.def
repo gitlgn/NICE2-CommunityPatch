@@ -1,0 +1,19 @@
+LIBRARY N2CDA
+EXPORTS
+    mciSendCommandA = N2_mciSendCommandA
+    timeGetTime = winmm.timeGetTime
+    mixerGetNumDevs = winmm.mixerGetNumDevs
+    mixerSetControlDetails = winmm.mixerSetControlDetails
+    mixerGetDevCapsA = winmm.mixerGetDevCapsA
+    mixerGetLineInfoA = winmm.mixerGetLineInfoA
+    mixerGetLineControlsA = winmm.mixerGetLineControlsA
+    mixerGetControlDetailsA = winmm.mixerGetControlDetailsA
+    mixerOpen = winmm.mixerOpen
+    mixerClose = winmm.mixerClose
+    RegOpenKeyExA = N2_RegOpenKeyExA
+    RegCreateKeyExA = N2_RegCreateKeyExA
+    RegQueryValueExA = N2_RegQueryValueExA
+    RegSetValueExA = advapi32.RegSetValueExA
+    RegCloseKey = N2_RegCloseKey
+    RegEnumKeyExA = advapi32.RegEnumKeyExA
+    GetUserNameA = advapi32.GetUserNameA
