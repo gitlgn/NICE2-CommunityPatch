@@ -15,6 +15,26 @@ Windows-Systeme und Breitbild-Monitore – deutsche und englische GOG-Version.
 
 *English summary below.*
 
+## Auf einen Blick
+
+**Enthalten**
+
+| Datei | Zweck |
+|---|---|
+| `N2CDA.dll` | der Patch (eigener Code, Quelltext in `src\`) |
+| `N2CDA.ini` | Einstellungen mit Erklärungen |
+| `install.ps1` | prüft und patcht deine Installation, legt eine Sicherung an |
+| `uninstall.ps1` | stellt den Originalzustand wieder her |
+| `src\` | Quellcode und Build-Skript (Visual Studio) |
+
+**Nicht enthalten** – das bringst du selbst mit bzw. lädt der Installer aus der Originalquelle:
+
+| Was | Woher |
+|---|---|
+| Das Spiel (Exes, Strecken, Autos, Texturen, Sounds) | deine GOG-Installation, deutsch oder englisch |
+| Musik | dein [N.I.C.E. 2 Soundtrack auf Steam](https://store.steampowered.com/app/1286440/NICE_2_Soundtrack/) |
+| dgVoodoo 2 | lädt der Installer aus dem [offiziellen Release](https://github.com/dege-diosg/dgVoodoo2/releases) (optional) |
+
 ## Was der Patch macht
 
 | Bereich | Original | Mit Patch |
