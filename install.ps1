@@ -1,15 +1,15 @@
 <#
 .SYNOPSIS
-  Installs the N.I.C.E. 2 community patch (N2CDA) into an existing installation of the
-  German GOG version of N.I.C.E. 2 (GOG build 1.1.0, game 1.0.4).
+  Installs the N.I.C.E. 2 community patch (N2CDA) into an existing installation of the German
+  or English GOG version of N.I.C.E. 2 (GOG build 1.1.0; English title BreakNeck).
 
 .DESCRIPTION
   Nothing of the original game is shipped with this patch. The script works on your own
   installation:
-    1. checks that all seven game exes are the unmodified German GOG files (SHA-256)
+    1. checks that all game exes are the unmodified GOG files (SHA-256)
     2. backs them up to _N2CDA_backup\
     3. redirects their ADVAPI32.dll / WINMM.dll imports to N2CDA.dll (a 9-12 byte name change)
-    4. embeds a compatibility manifest into N2_Setup.exe (no admin prompt, no PCA warning)
+    4. embeds a compatibility manifest into N2_Setup.exe / BN_Setup.exe (no admin prompt, no PCA warning)
     5. copies N2CDA.dll and N2CDA.ini (an existing N2CDA.ini is kept)
     6. optional: downloads dgVoodoo 2.87.6 from its official GitHub release and adjusts dgVoodoo.conf
     7. optional: copies the music from your own copy of the "N.I.C.E. 2 Soundtrack" (Steam)
@@ -38,7 +38,8 @@ Set-StrictMode -Version 2
 $BackupDir = '_N2CDA_backup'
 
 # exe -> original SHA-256 and file offsets of the import names to redirect
-$Exes = [ordered]@{
+# German GOG version (N.I.C.E. 2)
+$ExesDE = [ordered]@{
     'nice2.exe'    = @{ Hash = '58D10188C93312D66C83CBC0E552F4FF9A77056DAB261F0B7DF261F6A08836D9'; Imports = @(,@('ADVAPI32.dll', 0x4c9a)) }
     'N2_Setup.exe' = @{ Hash = '3D24DD62C57BD7BF9A2F8422D7FCA0C2B86EB7996159AD02F0A63375ED192E60'; Imports = @(,@('ADVAPI32.dll', 0x5dbe)) }
     'n2_std.exe'   = @{ Hash = 'D0DC24EBE14DC652113021D2AC1F4197AD1974278E45F592EA9D02B627044C16'; Imports = @(@('ADVAPI32.dll', 0x176e8e), @('WINMM.dll', 0x1774d8)) }
@@ -46,6 +47,13 @@ $Exes = [ordered]@{
     'n2_lite.exe'  = @{ Hash = 'B4E7C363C839FA17DCD3BFDF47D71341189D3E3492AF5F170DCA069D89067960'; Imports = @(@('ADVAPI32.dll', 0x61712), @('WINMM.dll', 0x61d16)) }
     'n2_netz.exe'  = @{ Hash = 'F119948E4C3CB817E16AD9E6AC74E66F4A0AEAE103550147F10E52086FAEA939'; Imports = @(@('ADVAPI32.dll', 0x149ab8), @('WINMM.dll', 0x149bb2)) }
     'n2l_netz.exe' = @{ Hash = 'F4DEF09B31E3F7B1A983E9D32FCB345DF20935051C3C1882E0EAB103318CB9D1'; Imports = @(@('ADVAPI32.dll', 0x60eda), @('WINMM.dll', 0x61466)) }
+}
+# English GOG version (BreakNeck); the same build is sold on Steam
+$ExesEN = [ordered]@{
+    'BreakNeck.exe' = @{ Hash = '4583FF01777B6DAD644605B3F5532660FC65663B7576D26D4A54A25CE0F31769'; Imports = @(,@('ADVAPI32.dll', 0x4c9a)) }
+    'BN_Setup.exe'  = @{ Hash = '8A3EA714923923C97D181CA06661CBF88481604DF2D2D08EA78062E869553EB3'; Imports = @(,@('ADVAPI32.dll', 0x5fec)) }
+    'n2_std.exe'    = @{ Hash = '0B510105A71F64660C9688BB570DE59AEEC744EC925CE1C00C49BAC460F8EE90'; Imports = @(@('ADVAPI32.dll', 0x176e8e), @('WINMM.dll', 0x1774d8)) }
+    'n2_arc.exe'    = @{ Hash = 'EE13A0E96A5C9688338C5B83883AEE49092EFCF5BFD98DF2F8121B5C748BA67D'; Imports = @(@('ADVAPI32.dll', 0x68712), @('WINMM.dll', 0x68d16)) }
 }
 
 $DgvUrl  = 'https://github.com/dege-diosg/dgVoodoo2/releases/download/2.87.6/dgVoodoo2_87_6.zip'
@@ -111,7 +119,7 @@ function Find-Soundtrack {
 }
 
 function Test-Running {
-    $names = 'nice2', 'N2_Setup', 'n2_std', 'n2_arc', 'n2_lite', 'n2_netz', 'n2l_netz'
+    $names = 'nice2', 'N2_Setup', 'BreakNeck', 'BN_Setup', 'n2_std', 'n2_arc', 'n2_lite', 'n2_netz', 'n2l_netz'
     return @(Get-Process -Name $names -ErrorAction SilentlyContinue).Count -gt 0
 }
 
@@ -144,7 +152,12 @@ if (-not $GamePath -or -not (Test-Path (Join-Path $GamePath 'n2_std.exe'))) {
     throw 'N.I.C.E. 2 not found. Start with -GamePath "<game folder>" (the folder that contains n2_std.exe).'
 }
 $GamePath = (Resolve-Path $GamePath).Path
-Write-Step "Game folder: $GamePath"
+if (Test-Path (Join-Path $GamePath 'BreakNeck.exe')) {
+    $Exes = $ExesEN; $SetupExe = 'BN_Setup.exe'; $Edition = 'English GOG version (BreakNeck)'; $RegKey = 'Software\SYNETIC'
+} else {
+    $Exes = $ExesDE; $SetupExe = 'N2_Setup.exe'; $Edition = 'German GOG version'; $RegKey = 'Software\SYNETIC_DE'
+}
+Write-Step "Game folder: $GamePath ($Edition)"
 if (Test-Running) { throw 'N.I.C.E. 2 (or its setup/launcher) is running. Close it and start again.' }
 
 $dll = Join-Path $PSScriptRoot 'N2CDA.dll'
@@ -157,7 +170,7 @@ $backup = Join-Path $GamePath $BackupDir
 $todo = @()
 foreach ($name in $Exes.Keys) {
     $f = Join-Path $GamePath $name
-    if (-not (Test-Path $f)) { throw "$name is missing - is this the complete German GOG version?" }
+    if (-not (Test-Path $f)) { throw "$name is missing - is this the complete $Edition?" }
     $h = (Get-FileHash $f -Algorithm SHA256).Hash
     if ($h -eq $Exes[$name].Hash) { $todo += $name; continue }
     $b = Join-Path $backup $name
@@ -165,7 +178,7 @@ foreach ($name in $Exes.Keys) {
         Write-Host "    $name is already patched"
         continue
     }
-    throw "$name does not match the German GOG version 1.1.0 (SHA-256 $h). Nothing was changed."
+    throw "$name does not match the known $Edition (SHA-256 $h). Nothing was changed."
 }
 
 # 2. backup
@@ -190,9 +203,9 @@ foreach ($name in $todo) {
     [IO.File]::WriteAllBytes($f, $bytes)
     Write-Host "    $name -> imports from N2CDA.dll"
 }
-if ($todo -contains 'N2_Setup.exe') {
-    [N2Res]::SetManifest((Join-Path $GamePath 'N2_Setup.exe'), [Text.Encoding]::UTF8.GetBytes($Manifest))
-    Write-Host '    N2_Setup.exe -> manifest embedded'
+if ($todo -contains $SetupExe) {
+    [N2Res]::SetManifest((Join-Path $GamePath $SetupExe), [Text.Encoding]::UTF8.GetBytes($Manifest))
+    Write-Host "    $SetupExe -> manifest embedded"
 }
 
 # 5. DLL + ini
@@ -200,7 +213,10 @@ Write-Step 'Copying N2CDA.dll'
 Copy-Item $dll (Join-Path $GamePath 'N2CDA.dll') -Force
 $ini = Join-Path $GamePath 'N2CDA.ini'
 if (Test-Path $ini) { Write-Host '    N2CDA.ini exists, kept' }
-else { Copy-Item (Join-Path $PSScriptRoot 'N2CDA.ini') $ini }
+else {
+    (Get-Content (Join-Path $PSScriptRoot 'N2CDA.ini')) -replace '^RegistryKey=.*', "RegistryKey=$RegKey" |
+        Set-Content -Path $ini -Encoding ASCII
+}
 
 # 6. dgVoodoo
 if (-not $NoDgVoodoo) {
@@ -261,4 +277,4 @@ if (-not $NoMusic) {
     }
 }
 
-Write-Step 'Done. Start N2_Setup.exe once to pick the resolution and the mod settings, then play.'
+Write-Step "Done. Start $SetupExe once to pick the resolution and the mod settings, then play."

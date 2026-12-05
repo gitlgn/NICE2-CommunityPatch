@@ -470,7 +470,12 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID r)
         logf_("N2CDA loaded, music dir %s, volume %d", g_music, g_volume);
         log_config();
         { void n2_diag_init(void); void n2_apply_patches(void); n2_diag_init(); n2_apply_patches(); }
-        { char e[MAX_PATH], *b; void n2_setup_hook(void); GetModuleFileNameA(NULL, e, MAX_PATH); b = strrchr(e, 0x5c); if (!_stricmp(b ? b + 1 : e, "n2_setup.exe")) n2_setup_hook(); }
+        {   /* setup tool: German N2_Setup.exe / English BN_Setup.exe */
+            char e[MAX_PATH], *b; void n2_setup_hook(int english);
+            GetModuleFileNameA(NULL, e, MAX_PATH); b = strrchr(e, 0x5c); b = b ? b + 1 : e;
+            if (!_stricmp(b, "n2_setup.exe")) n2_setup_hook(0);
+            else if (!_stricmp(b, "bn_setup.exe")) n2_setup_hook(1);
+        }
     } else if (reason == DLL_PROCESS_DETACH) {
         if (g_logf) fclose(g_logf);
     }

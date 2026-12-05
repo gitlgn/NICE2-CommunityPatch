@@ -1,10 +1,11 @@
 # N.I.C.E. 2 Community Patch (N2CDA)
 
-Inoffizieller Patch für **N.I.C.E. 2** (Synetic, 1998/2000) – deutsche GOG-Version – für aktuelle
-Windows-Systeme und Breitbild-Monitore.
+Inoffizieller Patch für **N.I.C.E. 2** (Synetic, 1998/2000; englisch **BreakNeck**) für aktuelle
+Windows-Systeme und Breitbild-Monitore – deutsche und englische GOG-Version.
 
-> **Voraussetzung:** eine eigene, installierte **deutsche GOG-Version** von N.I.C.E. 2
-> ([GOG.com](https://www.gog.com/de/game/nice_2), Installer 1.1.0 / Spiel 1.0.4).
+> **Voraussetzung:** eine eigene, installierte **GOG-Version** von N.I.C.E. 2, deutsch oder
+> englisch ([GOG.com](https://www.gog.com/de/game/nice_2), Stand Dezember 2026). Die Steam-Version
+> enthält denselben englischen Build und funktioniert ebenso.
 > Dieses Repository enthält **keine Dateien des Originalspiels** – keine Exes, Daten, Musik und
 > keine dgVoodoo-Binaries. Der Installer verändert nur deine eigene Installation und legt vorher
 > eine Sicherung an.
@@ -27,8 +28,8 @@ Windows-Systeme und Breitbild-Monitore.
 | Sichtweite-Regler | max. 100 % | bis 300 % |
 | CD-Musik | braucht die Original-CD (Red Book Audio) | spielt `Music\Track01..NN.wav` |
 | Einstellungen | `HKLM` → braucht Adminrechte bzw. landet in der UAC-Virtualisierung | eigener Zweig unter `HKCU` |
-| `N2_Setup.exe` | Admin-/Kompatibilitätswarnung beim Start | eingebettetes Manifest, keine Warnung |
-| Setup-Dialog | – | neue Gruppe „Mod-Einstellungen (N2CDA)“ |
+| `N2_Setup.exe` / `BN_Setup.exe` | Admin-/Kompatibilitätswarnung beim Start | eingebettetes Manifest, keine Warnung |
+| Setup-Dialog | – | neue Gruppe „Mod-Einstellungen (N2CDA)“ (englisch „Mod settings“) |
 | Grafik-Wrapper | dgVoodoo 2.8.2 (stürzt gelegentlich im Menü ab) | optional dgVoodoo 2.87.6 aus dem offiziellen Release |
 
 Technisch: Die Spiel-Exes importieren `ADVAPI32.dll`/`WINMM.dll` nach der Installation aus
@@ -38,7 +39,7 @@ Stellen im Speicher – an den Dateien auf der Platte ändert sich sonst nichts.
 
 ## Installation
 
-1. N.I.C.E. 2 (deutsch) über GOG installieren.
+1. N.I.C.E. 2 über GOG installieren (deutsch oder englisch).
 2. Optional: den [Soundtrack auf Steam](https://store.steampowered.com/app/1286440/NICE_2_Soundtrack/)
    kaufen und installieren (landet in `steamapps\music\NICE2_Soundtrack`).
 3. Das Release-Zip `NICE2-CommunityPatch-<version>.zip` von der
@@ -49,8 +50,9 @@ Stellen im Speicher – an den Dateien auf der Platte ändert sich sonst nichts.
    powershell -ExecutionPolicy Bypass -File .\install.ps1
    ```
 
-   Spiel und Soundtrack werden automatisch gefunden (GOG-Registry bzw. alle Steam-Bibliotheken).
-   Liegen sie woanders, Pfade angeben:
+   Spiel und Soundtrack werden automatisch gefunden (GOG-Registry bzw. alle Steam-Bibliotheken),
+   die Sprachversion erkennt der Installer selbst. Liegen sie woanders (z. B. Steam-Version des
+   Spiels), Pfade angeben – beide unabhängig voneinander:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\install.ps1 -GamePath "D:\Spiele\NICE 2" -SoundtrackPath "E:\Musik\NICE2_Soundtrack"
@@ -63,11 +65,13 @@ Stellen im Speicher – an den Dateien auf der Platte ändert sich sonst nichts.
    | `-NoDgVoodoo` | dgVoodoo 2.8.2 von GOG behalten, nichts herunterladen |
    | `-NoMusic` | keine Musik kopieren |
 
-5. `N2_Setup.exe` starten, Auflösung wählen (z. B. `3440x1440x16`) und die Mod-Einstellungen
+5. `N2_Setup.exe` (englisch `BN_Setup.exe`) starten, Auflösung wählen (z. B. `3440x1440x16`) und die Mod-Einstellungen
    prüfen, dann spielen.
 
-Der Installer prüft alle sieben Exes per SHA-256 und bricht ab, ohne etwas zu ändern, wenn eine
-davon nicht der deutschen GOG-Version entspricht. Originale liegen danach in `_N2CDA_backup\`.
+Der Installer prüft alle Exes per SHA-256 und bricht ab, ohne etwas zu ändern, wenn eine davon
+nicht der GOG-Version entspricht. Originale liegen danach in `_N2CDA_backup\`. Die deutsche
+Version speichert ihre Einstellungen unter `HKCU\Software\SYNETIC_DE`, die englische unter
+`HKCU\Software\SYNETIC` – beide können parallel installiert sein.
 
 ### Deinstallation
 
@@ -93,10 +97,11 @@ Erklärung stehen in [`N2CDA.ini`](N2CDA.ini). Mit `Log=1` schreibt jede Exe ein
 
 ## Einschränkungen
 
-- Nur die **deutsche GOG-Version** wird unterstützt. Die englische Version hat andere Exes; die
-  adressabhängigen Patches (Boden, HUD, Spiegel) greifen dort nicht.
+- Unterstützt werden die deutsche und die englische GOG-Version (bzw. Steam, englisch), Stand Dezember 2026.
+  Andere Versionen lehnt der Installer ab.
 - Die Speicher-Patches sind für `n2_std` (Simulation) und `n2_arc` (Arcade) ausgelegt und
-  getestet. `n2_lite` und die Netzwerk-Exes bekommen sicher Musik und Registry; welche Speicher-Patches dort greifen, steht im Log.
+  getestet. `n2_lite` und die Netzwerk-Exes (nur deutsche Version) bekommen sicher Musik und
+  Registry; welche Speicher-Patches dort greifen, steht im Log.
 - Namensschilder der Gegner können vereinzelt durch Wände sichtbar sein.
 
 ## Selbst bauen
@@ -118,13 +123,15 @@ Rechteinhabern; dieses Projekt steht in keiner Verbindung zu Synetic, UniqueGame
 
 ## English summary
 
-Unofficial patch for the **German GOG version** of N.I.C.E. 2 (you need your own copy:
-[GOG.com](https://www.gog.com/en/game/nice_2); music from the
+Unofficial patch for **N.I.C.E. 2 / BreakNeck**, English or German GOG version as of December 2026 (the
+Steam version ships the same English build). You need your own copy
+([GOG.com](https://www.gog.com/en/game/nice_2)); music from the
 [N.I.C.E. 2 Soundtrack on Steam](https://store.steampowered.com/app/1286440/NICE_2_Soundtrack/)).
 No original game files are included. It fixes the vanishing track/walls at higher detail,
 raises the polygon budget, adds Hor+ widescreen, HUD and mirror scaling, longer opponent and
 mirror draw distance, CD music from WAV files, per-user registry settings, a manifest for
-`N2_Setup.exe` and a "Mod-Einstellungen" group in the setup dialog. Install with
+`BN_Setup.exe`/`N2_Setup.exe` and a "Mod settings" group in the setup dialog. Install with
 `powershell -ExecutionPolicy Bypass -File .\install.ps1` (options `-GamePath`,
-`-SoundtrackPath`, `-NoDgVoodoo`, `-NoMusic`); undo with `uninstall.ps1`. The English version
-of the game is not supported yet.
+`-SoundtrackPath`, `-NoDgVoodoo`, `-NoMusic`; game and soundtrack paths are independent, the
+language is detected automatically); undo with `uninstall.ps1`. For the Steam version pass
+`-GamePath`. Then start `BN_Setup.exe`, pick the resolution and check the mod settings.

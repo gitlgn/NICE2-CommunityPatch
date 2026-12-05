@@ -19,6 +19,30 @@ const char *n2_ini_path(void);
 
 static DLGPROC g_orig_proc;
 static HWND g_combo[5], g_wide;
+static int g_en;                    /* English setup (BN_Setup.exe): English labels */
+
+/* German text -> English text, used when g_en */
+static const char *const k_en[][2] = {
+    { "Mod-Einstellungen (N2CDA)", "Mod settings (N2CDA)" },
+    { "Breitbild (mehr Sicht zur Seite statt Zoom)", "Widescreen (wider view instead of zoom)" },
+    { "Landschaft-Details:", "Scenery detail:" },
+    { "Gegner-Sichtweite:", "Opponent distance:" },
+    { "Sichtweite-Regler:", "View dist. slider:" },
+    { "HUD-Gr\xF6\xDF" "e:", "HUD size:" },
+    { "Musik-Lautst\xE4rke:", "Music volume:" },
+    { "Mittel", "Medium" }, { "Hoch", "High" }, { "Sehr hoch", "Very high" },
+    { "Weit", "Far" }, { "Sehr weit", "Very far" }, { "Maximal", "Maximum" },
+    { "Automatisch", "Automatic" },
+};
+
+static const char *tr(const char *s)
+{
+    int i;
+    if (g_en)
+        for (i = 0; i < (int)(sizeof k_en / sizeof k_en[0]); i++)
+            if (!strcmp(s, k_en[i][0])) return k_en[i][1];
+    return s;
+}
 
 /* one dropdown per ini key: label, key, default, values, value names */
 static const struct {
@@ -78,25 +102,25 @@ static void add_group(HWND dlg)
     SetWindowPos(dlg, NULL, 0, 0, wr.right - wr.left, wr.bottom - wr.top + d.bottom, SWP_NOMOVE | SWP_NOZORDER);
     for (i = 0; i < 4; i++) move_down(dlg, buttons[i], d.bottom);
 
-    mk(dlg, "BUTTON", "Mod-Einstellungen (N2CDA)", BS_GROUPBOX, 7, 260, 286, GROUP_DU - 4, -1);
-    g_wide = mk(dlg, "BUTTON", "Breitbild (mehr Sicht zur Seite statt Zoom)", BS_AUTOCHECKBOX | WS_TABSTOP,
+    mk(dlg, "BUTTON", tr("Mod-Einstellungen (N2CDA)"), BS_GROUPBOX, 7, 260, 286, GROUP_DU - 4, -1);
+    g_wide = mk(dlg, "BUTTON", tr("Breitbild (mehr Sicht zur Seite statt Zoom)"), BS_AUTOCHECKBOX | WS_TABSTOP,
                 20, 274, 180, 10, ID_BASE);
     SendMessageA(g_wide, BM_SETCHECK, GetPrivateProfileIntA("N2CDA", "Widescreen", 1, ini) ? BST_CHECKED : BST_UNCHECKED, 0);
 
     for (i = 0; i < 5; i++) {
         x = i & 1 ? 152 : 15;          /* two columns */
         y = 290 + (i >> 1) * 16;
-        mk(dlg, "STATIC", k_opt[i].label, SS_LEFT, x, y + 2, 64, 8, -1);
+        mk(dlg, "STATIC", tr(k_opt[i].label),SS_LEFT, x, y + 2, 64, 8, -1);
         g_combo[i] = mk(dlg, "COMBOBOX", "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, x + 66, y, 70, 90, ID_BASE + 1 + i);
         cur = GetPrivateProfileIntA("N2CDA", k_opt[i].key, k_opt[i].def, ini);
         sel = -1;
         for (j = 0; j < k_opt[i].n; j++) {
-            SendMessageA(g_combo[i], CB_ADDSTRING, 0, (LPARAM)k_opt[i].txt[j]);
+            SendMessageA(g_combo[i], CB_ADDSTRING, 0, (LPARAM)tr(k_opt[i].txt[j]));
             SendMessageA(g_combo[i], CB_SETITEMDATA, j, k_opt[i].val[j]);
             if (k_opt[i].val[j] == cur) sel = j;
         }
         if (sel < 0) {   /* hand-edited value from the ini: keep it selectable */
-            _snprintf(buf, sizeof buf, "Eigener Wert (%d)", cur);
+            _snprintf(buf, sizeof buf, g_en ? "Custom value (%d)" : "Eigener Wert (%d)", cur);
             sel = (int)SendMessageA(g_combo[i], CB_ADDSTRING, 0, (LPARAM)buf);
             SendMessageA(g_combo[i], CB_SETITEMDATA, sel, cur);
         }
@@ -140,7 +164,7 @@ static INT_PTR WINAPI my_DialogBoxParamA(HINSTANCE hi, LPCSTR tmpl, HWND parent,
     return DialogBoxParamA(hi, tmpl, parent, proc, lp);
 }
 
-void n2_setup_hook(void)
+void n2_setup_hook(int english)
 {
     BYTE *base = (BYTE *)GetModuleHandleA(NULL);
     IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
@@ -148,6 +172,7 @@ void n2_setup_hook(void)
     IMAGE_IMPORT_DESCRIPTOR *imp;
     IMAGE_THUNK_DATA *ft, *ot;
     DWORD old;
+    g_en = english;
     if (!dd->VirtualAddress) return;
     for (imp = (IMAGE_IMPORT_DESCRIPTOR *)(base + dd->VirtualAddress); imp->Name; imp++) {
         if (_stricmp((char *)base + imp->Name, "USER32.dll") || !imp->OriginalFirstThunk) continue;

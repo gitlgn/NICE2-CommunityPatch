@@ -21,7 +21,7 @@ if (-not $GamePath) {
 if (-not $GamePath) { throw 'Game folder not found. Start with -GamePath "<game folder>".' }
 $backup = Join-Path $GamePath '_N2CDA_backup'
 if (-not (Test-Path $backup)) { throw "No backup found in $backup - nothing to restore." }
-if (@(Get-Process -Name nice2, N2_Setup, n2_std, n2_arc, n2_lite, n2_netz, n2l_netz -ErrorAction SilentlyContinue).Count) {
+if (@(Get-Process -Name nice2, N2_Setup, BreakNeck, BN_Setup, n2_std, n2_arc, n2_lite, n2_netz, n2l_netz -ErrorAction SilentlyContinue).Count) {
     throw 'N.I.C.E. 2 (or its setup/launcher) is running. Close it and start again.'
 }
 

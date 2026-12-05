@@ -90,6 +90,8 @@ static const struct { DWORD ts, w, h, cam, n; const char *name; } k_wide[] = {
     { 0x3b137bd7, 0x4d5c2c, 0x4d5e3c, 0x47e4c8, 18, "n2_lite (DE)" },
     { 0x3729b352, 0x5cc824, 0x5cca34, 0x5750c0, 14, "n2_netz (DE)" },
     { 0x3b137a73, 0x4d4b1c, 0x4d4d2c, 0x47d3b8, 18, "n2l_netz (DE)" },
+    { 0x3b137c4b, 0x5fcc74, 0x5fce84, 0x5a5510, 13, "n2_std (EN)" },
+    { 0x3b1f8318, 0x4e1a74, 0x4e1c84, 0x485750, 18, "n2_arc (EN)" },
 };
 
 static void patch_widescreen(BYTE *base, IMAGE_NT_HEADERS *nt, IMAGE_SECTION_HEADER *s)
@@ -134,6 +136,8 @@ static const struct {
 } k_poly[] = {
     { 0x3b137c56, 0x5a54e8, 0x5a55c8, 0x5ad2f8, 5, 29, 4, 2, 2, 1, 26, 1, "n2_std (DE)" },
     { 0x3b137b62, 0x485708, 0x4857e8, 0x48d518, 5, 28, 5, 2, 2, 1, 26, 1, "n2_arc (DE)" },
+    { 0x3b137c4b, 0x5a54a8, 0x5a5588, 0x5ad2b8, 5, 29, 4, 2, 2, 1, 26, 1, "n2_std (EN)" },
+    { 0x3b1f8318, 0x4856e8, 0x4857c8, 0x48d4f8, 5, 28, 5, 2, 2, 1, 26, 1, "n2_arc (EN)" },
 };
 static int g_poly_patched = 0;
 static volatile DWORD *g_pcounter;  /* polygon counter of this exe (diagnostics) */
@@ -509,6 +513,13 @@ static const struct {
     { 0x3b137b62, 0x484ec4, 0x485708, 0x4e1a94, 0x4e1ca4,
       { 0x40f2c0, 0x40f370, 0x40f3d0, 0x40f5e0, 0x40f8d0, 0x40fab0, 0x40fd00, 0x40fdf0 },
       0x4104d0, 0x410707, 0x485690, 0x40ece0, 93, "n2_arc (DE)" },
+    /* English GOG build (BreakNeck): same code, data shifted by -0x40 (std) / -0x20 (arc) */
+    { 0x3b137c4b, 0x5a4c64, 0x5a54a8, 0x5fcc74, 0x5fce84,
+      { 0x4071a0, 0x407250, 0x4072b0, 0x4074e0, 0x4077a0, 0x407940, 0x407b90, 0x407c70 },
+      0x4082e0, 0x4084e0, 0x5a5430, 0x406bf0, 93, "n2_std (EN)" },
+    { 0x3b1f8318, 0x484ea4, 0x4856e8, 0x4e1a74, 0x4e1c84,
+      { 0x40f2c0, 0x40f370, 0x40f3d0, 0x40f5e0, 0x40f8d0, 0x40fab0, 0x40fd00, 0x40fdf0 },
+      0x4104d0, 0x410707, 0x485670, 0x40ece0, 93, "n2_arc (EN)" },
 };
 static DWORD g_hud_orig[8];
 static BYTE **g_hud_rec;
