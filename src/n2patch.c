@@ -52,6 +52,45 @@ static BYTE *find(BYTE *lo, DWORD len, const BYTE *sig, DWORD n)
 static DWORD *g_pw, *g_ph, *g_pcam;
 static DWORD g_num, g_den;
 
+/*
+ * Object culling: every 3D object draw variant (5 per exe) skips objects whose bounding sphere
+ * lies outside a fixed 4:3 view: |x| - r <= z*5.0/f + 5.0 and |y| - r <= z*3.75/f + 3.75.
+ * With Hor+ small objects near the screen edges (e.g. wheels of cars next to you) vanished
+ * while the car body was still drawn. The two constants 5.0 / -5.0 are used by nothing else
+ * (5 references each), so they are rewritten for the current aspect ratio: 3.75 * W/H, at
+ * least the mirror's 153:58. This only makes the test more generous, never hides anything.
+ */
+static float *g_cull;
+
+static void cull_update(void)
+{
+    float a = 4.0f / 3.0f;
+    if (*g_ph) a = (float)*g_pw / (float)*g_ph;
+    if (a < 153.0f / 58.0f) a = 153.0f / 58.0f;
+    g_cull[0] = 3.75f * a;
+    g_cull[1] = -3.75f * a;
+}
+
+static void patch_cull(BYTE *lo, DWORD len)
+{
+    DWORD i, j, a, found = 0, cand = 0, old;
+    for (i = 0; i + 30 <= len; i++) {
+        if (lo[i] != 0xD8 || lo[i + 1] != 0x0D) continue;          /* fmul dword ptr [a] */
+        a = *(DWORD *)(lo + i + 2);
+        for (j = i + 6; j < i + 30; j++)
+            if (lo[j] == 0xD8 && lo[j + 1] == 0x25 && *(DWORD *)(lo + j + 2) == a + 4) break;  /* fsub [a+4] */
+        if (j == i + 30) continue;
+        if (IsBadReadPtr((void *)a, 8) || ((float *)a)[0] != 5.0f || ((float *)a)[1] != -5.0f) continue;
+        if (cand && cand != a) { n2_log("patch: object culling ambiguous, skipped"); return; }
+        cand = a; found++;
+    }
+    if (found != 5) { if (found) n2_log("patch: object culling sites %lu (expected 5), skipped", found); return; }
+    if (!VirtualProtect((void *)cand, 8, PAGE_READWRITE, &old)) return;
+    g_cull = (float *)cand;
+    cull_update();
+    n2_log("patch: object culling widened for Hor+ (constants at %08lx, 5 sites)", cand);
+}
+
 static __declspec(naked) void focal_store(void)
 {
     __asm {
@@ -76,6 +115,10 @@ static __declspec(naked) void focal_store(void)
     store:
         mov ecx, g_pcam
         fstp dword ptr [ecx]
+        cmp g_cull, 0
+        je done
+        call cull_update
+    done:
         pop edx
         pop ecx
         pop eax
@@ -119,6 +162,7 @@ static void patch_widescreen(BYTE *base, IMAGE_NT_HEADERS *nt, IMAGE_SECTION_HEA
     }
     FlushInstructionCache(GetCurrentProcess(), NULL, 0);
     n2_log("patch: widescreen Hor+ for %s, %lu camera stores", k_wide[k].name, found);
+    patch_cull(lo, len);
 }
 
 /*

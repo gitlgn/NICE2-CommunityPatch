@@ -15,6 +15,18 @@ Windows-Systeme und Breitbild-Monitore – deutsche und englische GOG-Version.
 
 *English summary below.*
 
+## Vorher / Nachher
+
+3440×1440, gleiche Strecke. Original: 4:3 mit Balken, kein Texturfilter, winziges HUD und
+Spiegel:
+
+![Original](docs/vorher.jpg)
+
+Mit Patch: Hor+ Breitbild, mitskaliertes HUD und Spiegel, 16× Texturfilter, 8× MSAA, mehr
+Landschaft und Sichtweite:
+
+![Mit Patch](docs/nachher.jpg)
+
 ## Auf einen Blick
 
 **Enthalten**
@@ -41,7 +53,7 @@ Windows-Systeme und Breitbild-Monitore – deutsche und englische GOG-Version.
 |---|---|---|
 | Boden/Wände verschwinden bei hoher Detailstufe | Strecken-Mesh über 6000 Vertices wird komplett übersprungen | Limit angehoben |
 | Landschafts-Details | Polygon-Puffer 4000 pro Bild | 16000, Budget einstellbar |
-| Breitbild | 4:3 gestreckt bzw. Zoom | Hor+ (mehr Sicht zur Seite) |
+| Breitbild | 4:3 gestreckt bzw. Zoom | Hor+ (mehr Sicht zur Seite), Objekte am Bildrand werden mitgezeichnet |
 | HUD | fest für 800×600, bei hohen Auflösungen winzig | skaliert mit (automatisch oder fest) |
 | Rückspiegel | klein, Gegner ab 600 Einheiten ausgeblendet | skaliert mit, größere Reichweite |
 | Gegner-Sichtweite | Autos ab 1000 Einheiten ausgeblendet | einstellbar bis 6000 |
