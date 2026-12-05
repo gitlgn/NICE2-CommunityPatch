@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Installs the N.I.C.E. 2 community patch (N2CDA) into an existing installation of the German
-  or English GOG version of N.I.C.E. 2 (GOG build 1.1.0; English title BreakNeck).
+  or English GOG version of N.I.C.E. 2 (English title: BreakNeck).
 
 .DESCRIPTION
   Nothing of the original game is shipped with this patch. The script works on your own
@@ -48,7 +48,7 @@ $ExesDE = [ordered]@{
     'n2_netz.exe'  = @{ Hash = 'F119948E4C3CB817E16AD9E6AC74E66F4A0AEAE103550147F10E52086FAEA939'; Imports = @(@('ADVAPI32.dll', 0x149ab8), @('WINMM.dll', 0x149bb2)) }
     'n2l_netz.exe' = @{ Hash = 'F4DEF09B31E3F7B1A983E9D32FCB345DF20935051C3C1882E0EAB103318CB9D1'; Imports = @(@('ADVAPI32.dll', 0x60eda), @('WINMM.dll', 0x61466)) }
 }
-# English GOG version (BreakNeck); the same build is sold on Steam
+# English GOG version (BreakNeck), offline installer 1.1.0 build 66034
 $ExesEN = [ordered]@{
     'BreakNeck.exe' = @{ Hash = '4583FF01777B6DAD644605B3F5532660FC65663B7576D26D4A54A25CE0F31769'; Imports = @(,@('ADVAPI32.dll', 0x4c9a)) }
     'BN_Setup.exe'  = @{ Hash = '8A3EA714923923C97D181CA06661CBF88481604DF2D2D08EA78062E869553EB3'; Imports = @(,@('ADVAPI32.dll', 0x5fec)) }

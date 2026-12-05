@@ -4,8 +4,8 @@ Inoffizieller Patch für **N.I.C.E. 2** (Synetic, 1998/2000; englisch **BreakNec
 Windows-Systeme und Breitbild-Monitore – deutsche und englische GOG-Version.
 
 > **Voraussetzung:** eine eigene, installierte **GOG-Version** von N.I.C.E. 2, deutsch oder
-> englisch ([GOG.com](https://www.gog.com/de/game/nice_2), Stand Dezember 2026). Die Steam-Version
-> enthält denselben englischen Build und funktioniert ebenso.
+> englisch ([GOG.com](https://www.gog.com/de/game/nice_2), Offline-Installer 1.1.0).
+> Andere Versionen (z. B. Steam) sind nicht getestet; der Installer lehnt abweichende Dateien ab.
 > Dieses Repository enthält **keine Dateien des Originalspiels** – keine Exes, Daten, Musik und
 > keine dgVoodoo-Binaries. Der Installer verändert nur deine eigene Installation und legt vorher
 > eine Sicherung an.
@@ -51,8 +51,7 @@ Stellen im Speicher – an den Dateien auf der Platte ändert sich sonst nichts.
    ```
 
    Spiel und Soundtrack werden automatisch gefunden (GOG-Registry bzw. alle Steam-Bibliotheken),
-   die Sprachversion erkennt der Installer selbst. Liegen sie woanders (z. B. Steam-Version des
-   Spiels), Pfade angeben – beide unabhängig voneinander:
+   die Sprachversion erkennt der Installer selbst. Liegen sie woanders, Pfade angeben – beide unabhängig voneinander:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\install.ps1 -GamePath "D:\Spiele\NICE 2" -SoundtrackPath "E:\Musik\NICE2_Soundtrack"
@@ -97,7 +96,8 @@ Erklärung stehen in [`N2CDA.ini`](N2CDA.ini). Mit `Log=1` schreibt jede Exe ein
 
 ## Einschränkungen
 
-- Unterstützt werden die deutsche und die englische GOG-Version (bzw. Steam, englisch), Stand Dezember 2026.
+- Unterstützt werden die deutsche und die englische GOG-Version (Offline-Installer 1.1.0,
+  Build 66034). Andere Versionen lehnt der Installer ab.
   Andere Versionen lehnt der Installer ab.
 - Die Speicher-Patches sind für `n2_std` (Simulation) und `n2_arc` (Arcade) ausgelegt und
   getestet. `n2_lite` und die Netzwerk-Exes (nur deutsche Version) bekommen sicher Musik und
@@ -123,8 +123,8 @@ Rechteinhabern; dieses Projekt steht in keiner Verbindung zu Synetic, UniqueGame
 
 ## English summary
 
-Unofficial patch for **N.I.C.E. 2 / BreakNeck**, English or German GOG version as of December 2026 (the
-Steam version ships the same English build). You need your own copy
+Unofficial patch for **N.I.C.E. 2 / BreakNeck**, English or German GOG version (offline installer 1.1.0;
+other versions such as Steam are untested and rejected by the installer). You need your own copy
 ([GOG.com](https://www.gog.com/en/game/nice_2)); music from the
 [N.I.C.E. 2 Soundtrack on Steam](https://store.steampowered.com/app/1286440/NICE_2_Soundtrack/)).
 No original game files are included. It fixes the vanishing track/walls at higher detail,
@@ -133,5 +133,4 @@ mirror draw distance, CD music from WAV files, per-user registry settings, a man
 `BN_Setup.exe`/`N2_Setup.exe` and a "Mod settings" group in the setup dialog. Install with
 `powershell -ExecutionPolicy Bypass -File .\install.ps1` (options `-GamePath`,
 `-SoundtrackPath`, `-NoDgVoodoo`, `-NoMusic`; game and soundtrack paths are independent, the
-language is detected automatically); undo with `uninstall.ps1`. For the Steam version pass
-`-GamePath`. Then start `BN_Setup.exe`, pick the resolution and check the mod settings.
+language is detected automatically); undo with `uninstall.ps1`. Then start `BN_Setup.exe`, pick the resolution and check the mod settings.
